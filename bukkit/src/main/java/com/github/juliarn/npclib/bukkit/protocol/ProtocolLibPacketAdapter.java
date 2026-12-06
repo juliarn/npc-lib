@@ -627,8 +627,9 @@ final class ProtocolLibPacketAdapter implements PlatformPacketAdapter<World, Pla
     public NpcUsePacketAdapter(@NotNull Platform<World, Player, ItemStack, Plugin> platform) {
       super(PacketAdapter.params(
         platform.extension(),
-        PacketType.Play.Client.USE_ENTITY,
-        PacketType.Play.Client.ATTACK).optionAsync());
+        PacketType.Play.Client.ATTACK.isSupported()
+          ? new PacketType[]{PacketType.Play.Client.USE_ENTITY, PacketType.Play.Client.ATTACK}
+          : new PacketType[]{PacketType.Play.Client.USE_ENTITY}).optionAsync());
       this.platform = platform;
     }
 
