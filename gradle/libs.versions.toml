@@ -16,7 +16,7 @@ netty = "4.1.117.Final"
 # platform api versions
 sponge = "10.0.0"
 paper = "26.3.build.273-stable"
-minestom = "2026.12.05a-26.2"
+minestom = "2026.12.07b-26.3"
 
 # fabric
 minecraft = "26.3"

@@ -43,12 +43,13 @@ import net.minestom.server.MinecraftServer;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.entity.Player;
 import net.minestom.server.event.player.PlayerDisconnectEvent;
-import net.minestom.server.event.player.PlayerHandAnimationEvent;
 import net.minestom.server.event.player.PlayerInputEvent;
 import net.minestom.server.event.player.PlayerMoveEvent;
+import net.minestom.server.event.player.PlayerPacketEvent;
 import net.minestom.server.event.player.PlayerSpawnEvent;
 import net.minestom.server.instance.Instance;
 import net.minestom.server.item.ItemStack;
+import net.minestom.server.network.packet.client.play.ClientPunchPacket;
 import org.jetbrains.annotations.NotNull;
 
 public final class MinestomActionController extends CommonNpcActionController {
@@ -111,7 +112,7 @@ public final class MinestomActionController extends CommonNpcActionController {
     MinecraftServer.getGlobalEventHandler().addListener(PlayerInputEvent.class, this::handlePlayerInput);
     MinecraftServer.getGlobalEventHandler().addListener(PlayerSpawnEvent.class, this::handlePlayerInstanceSpawn);
     MinecraftServer.getGlobalEventHandler().addListener(PlayerDisconnectEvent.class, this::handleQuit);
-    MinecraftServer.getGlobalEventHandler().addListener(PlayerHandAnimationEvent.class, this::handleHandAnimation);
+    MinecraftServer.getGlobalEventHandler().addListener(PlayerPacketEvent.class, this::handlePlayerPacket);
   }
 
   private void handleMove(@NotNull PlayerMoveEvent event) {
@@ -198,18 +199,17 @@ public final class MinestomActionController extends CommonNpcActionController {
     }
   }
 
-  private void handleHandAnimation(@NotNull PlayerHandAnimationEvent event) {
-    Player player = event.getPlayer();
-    for (Npc<Instance, Player, ItemStack, Object> npc : this.npcTracker.trackedNpcs()) {
-      double distance = MinestomUtil.distance(npc, player.getPosition());
-
-      // check if we should imitate the action
-      if (npc.world().equals(player.getInstance())
-        && npc.tracksPlayer(player)
-        && distance <= this.imitateDistance
-        && npc.flagValueOrDefault(Npc.HIT_WHEN_PLAYER_HITS)) {
-        // let the npc left click as well
-        npc.platform().packetFactory().createAnimationPacket(EntityAnimation.SWING_MAIN_ARM).schedule(player, npc);
+  private void handlePlayerPacket(@NotNull PlayerPacketEvent event) {
+    if (event.getPacket() instanceof ClientPunchPacket) {
+      Player player = event.getPlayer();
+      for (Npc<Instance, Player, ItemStack, Object> npc : this.npcTracker.trackedNpcs()) {
+        double distance = MinestomUtil.distance(npc, player.getPosition());
+        if (npc.world().equals(player.getInstance())
+          && npc.tracksPlayer(player)
+          && distance <= this.imitateDistance
+          && npc.flagValueOrDefault(Npc.HIT_WHEN_PLAYER_HITS)) {
+          npc.platform().packetFactory().createAnimationPacket(EntityAnimation.SWING_MAIN_ARM).schedule(player, npc);
+        }
       }
     }
   }

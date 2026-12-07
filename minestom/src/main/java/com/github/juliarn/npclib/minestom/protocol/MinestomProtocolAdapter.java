@@ -68,6 +68,7 @@ import net.minestom.server.entity.PlayerHand;
 import net.minestom.server.event.player.PlayerPacketEvent;
 import net.minestom.server.instance.Instance;
 import net.minestom.server.item.ItemStack;
+import net.minestom.server.item.component.SwingAnimation;
 import net.minestom.server.network.packet.client.play.ClientAttackPacket;
 import net.minestom.server.network.packet.client.play.ClientInteractEntityPacket;
 import net.minestom.server.network.packet.server.common.PluginMessagePacket;
@@ -80,6 +81,7 @@ import net.minestom.server.network.packet.server.play.EntityRotationPacket;
 import net.minestom.server.network.packet.server.play.PlayerInfoRemovePacket;
 import net.minestom.server.network.packet.server.play.PlayerInfoUpdatePacket;
 import net.minestom.server.network.packet.server.play.SpawnEntityPacket;
+import net.minestom.server.network.packet.server.play.SwingAnimationPacket;
 import org.jetbrains.annotations.NotNull;
 
 public final class MinestomProtocolAdapter implements PlatformPacketAdapter<Instance, Player, ItemStack, Object> {
@@ -144,10 +146,8 @@ public final class MinestomProtocolAdapter implements PlatformPacketAdapter<Inst
 
     // associate animations with their respective minestom lib enum
     ANIMATION_CONVERTER = new EnumMap<>(EntityAnimation.class);
-    ANIMATION_CONVERTER.put(EntityAnimation.SWING_MAIN_ARM, EntityAnimationPacket.Animation.SWING_MAIN_ARM);
-    ANIMATION_CONVERTER.put(EntityAnimation.TAKE_DAMAGE, EntityAnimationPacket.Animation.TAKE_DAMAGE);
     ANIMATION_CONVERTER.put(EntityAnimation.LEAVE_BED, EntityAnimationPacket.Animation.LEAVE_BED);
-    ANIMATION_CONVERTER.put(EntityAnimation.SWING_OFF_HAND, EntityAnimationPacket.Animation.SWING_OFF_HAND);
+    ANIMATION_CONVERTER.put(EntityAnimation.TAKE_DAMAGE, EntityAnimationPacket.Animation.CRITICAL_EFFECT);
     ANIMATION_CONVERTER.put(EntityAnimation.CRITICAL_EFFECT, EntityAnimationPacket.Animation.CRITICAL_EFFECT);
     ANIMATION_CONVERTER.put(
       EntityAnimation.MAGIC_CRITICAL_EFFECT,
@@ -300,9 +300,15 @@ public final class MinestomProtocolAdapter implements PlatformPacketAdapter<Inst
     @NotNull EntityAnimation animation
   ) {
     return (player, npc) -> {
+      if (animation == EntityAnimation.SWING_MAIN_ARM || animation == EntityAnimation.SWING_OFF_HAND) {
+        PlayerHand hand = animation == EntityAnimation.SWING_MAIN_ARM ? PlayerHand.MAIN : PlayerHand.OFF;
+        SwingAnimationPacket packet = new SwingAnimationPacket(npc.entityId(), hand, SwingAnimation.DEFAULT);
+        player.sendPacket(packet);
+        return;
+      }
+
       EntityAnimationPacket.Animation convertedAnimation = ANIMATION_CONVERTER.get(animation);
       EntityAnimationPacket packet = new EntityAnimationPacket(npc.entityId(), convertedAnimation);
-
       player.sendPacket(packet);
     };
   }
