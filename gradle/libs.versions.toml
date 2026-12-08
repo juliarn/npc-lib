@@ -15,17 +15,17 @@ netty = "4.1.117.Final"
 
 # platform api versions
 sponge = "10.0.0"
-paper = "26.3.build.273-stable"
+paper = "26.4.build.51-alpha"
 minestom = "2026.12.07b-26.3"
 
 # fabric
-minecraft = "26.3"
+minecraft = "26.4"
 fabricLoom = "1.19.7"
 fabricLoader = "0.20.1"
-fabricApi = "0.169.0+26.3"
+fabricApi = "0.169.2+26.4"
 
 # platform extensions
-packetEvents = "2.14.0"
+packetEvents = "2.15.0"
 protocolLib = "974db12492"
 
 

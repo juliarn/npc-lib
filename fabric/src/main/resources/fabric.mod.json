@@ -19,7 +19,7 @@
   "accessWidener": "npc_lib.accesswidener",
   "depends": {
     "fabricloader": ">=0.17.0",
-    "minecraft": "~26.3",
+    "minecraft": "~26.4",
     "java": ">=25",
     "fabric-networking-api-v1": "*"
   }
