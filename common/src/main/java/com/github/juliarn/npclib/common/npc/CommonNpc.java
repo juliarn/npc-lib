@@ -48,6 +48,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.UnmodifiableView;
 
 public class CommonNpc<W, P, I, E> extends CommonNpcFlaggedObject implements Npc<W, P, I, E> {
@@ -216,7 +217,7 @@ public class CommonNpc<W, P, I, E> extends CommonNpcFlaggedObject implements Npc
         }
       }).exceptionally(thrown -> {
         // something went wrong, rollback the player tracking and log the error
-        this.stopTrackingPlayer(player);
+        this.stopTrackingPlayer(player, trackingKey);
         this.platform.logger().error("Failed to spawn NPC for player", thrown);
         return null;
       });
@@ -239,8 +240,12 @@ public class CommonNpc<W, P, I, E> extends CommonNpcFlaggedObject implements Npc
 
   @Override
   public @NotNull Npc<W, P, I, E> stopTrackingPlayer(@NotNull P player) {
+    return this.stopTrackingPlayer(player, null);
+  }
+
+  private @NotNull Npc<W, P, I, E> stopTrackingPlayer(@NotNull P player, @Nullable UUID expectedTrackingKey) {
     UUID trackingKey = this.trackedPlayers.get(player);
-    if (trackingKey != null) {
+    if (trackingKey != null && (expectedTrackingKey == null || expectedTrackingKey.equals(trackingKey))) {
       // break early if the removal is not wanted by plugin
       if (this.platform.eventManager().post(DefaultHideNpcEvent.pre(this, player)).cancelled()) {
         return this;
